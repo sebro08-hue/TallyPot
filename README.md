@@ -1,5 +1,7 @@
 # TallyPot 🍲
 
+[![Android CI](https://github.com/sebro08-hue/TallyPot/actions/workflows/android-ci.yml/badge.svg)](https://github.com/sebro08-hue/TallyPot/actions/workflows/android-ci.yml)
+
 App Android para pequeños negocios de comida casera: calcula **cuánto cobrar** por cada producto
 a partir de su receta, y lleva el control de **pedidos y pagos** de los clientes.
 
@@ -69,3 +71,6 @@ Abrir el proyecto en Android Studio y presionar **Run**, o desde la terminal:
 ./gradlew assembleDebug        # compilar el APK
 ./gradlew testDebugUnitTest    # pruebas unitarias
 ```
+
+Cada push a `main` y cada pull request corre en GitHub Actions: pruebas unitarias, lint y compilación.
+El APK de cada corrida queda descargable en la pestaña **Actions** (artifact `tallypot-debug-apk`).
