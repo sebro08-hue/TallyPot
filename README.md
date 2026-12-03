@@ -22,8 +22,10 @@ Pensada para Costa Rica: precios en colones, redondeados hacia arriba a ₡100, 
 - Resumen de lo que está por cobrar y de las ventas y ganancia del mes; filtro por cobrar / pagados / todos.
 - El precio y el costo se congelan en cada venta para que el historial no cambie.
 
-**Fase 3 — Extras (pendiente)**
-- Resumen de ventas y ganancias, recordatorio de cobro por WhatsApp, lista de compras.
+**Fase 3 — Extras (lista)**
+- Cobro por WhatsApp: un botón arma el recordatorio con lo que pidió, el total y el número de SINPE Móvil (configurable en Ajustes).
+- Lista de compras para los pedidos pendientes: calcula tandas completas y suma los ingredientes en la unidad en que se compran, con costo estimado.
+- Resumen de ventas por mes: vendido, ganancia, pedidos, lo que falta cobrar y los productos más vendidos.
 
 ## Cómo se calcula el precio
 

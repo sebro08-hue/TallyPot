@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.tallypot.app.data.local.entity.PaymentMethod
 import com.tallypot.app.data.repository.OrderRepository
 import com.tallypot.app.data.repository.OrderSummary
+import com.tallypot.app.data.repository.SettingsRepository
 import com.tallypot.app.domain.orders.OrderMath
 import com.tallypot.app.domain.orders.OrderTotals
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,16 +31,19 @@ data class OrdersUiState(
     /** Ventas del mes actual (pagadas y pendientes). */
     val thisMonth: OrderTotals = OrderTotals(0, 0, 0),
     val hasAnyOrder: Boolean = false,
+    /** Número SINPE de la vendedora, para el mensaje de cobro. */
+    val sinpePhone: String? = null,
 )
 
 @HiltViewModel
 class OrdersViewModel @Inject constructor(
     private val repository: OrderRepository,
+    settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(OrderFilter.PENDING)
 
-    val uiState: StateFlow<OrdersUiState> = combine(repository.orders, filter) { all, f ->
+    val uiState: StateFlow<OrdersUiState> = combine(repository.orders, filter, settingsRepository.settings) { all, f, settings ->
         val pending = all.filterNot { it.isPaid }
         val monthStart = LocalDate.now().withDayOfMonth(1)
             .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -55,6 +59,7 @@ class OrdersViewModel @Inject constructor(
             pendingCount = pending.size,
             thisMonth = OrderMath.combine(all.filter { it.order.createdAt >= monthStart }.map { it.totals }),
             hasAnyOrder = all.isNotEmpty(),
+            sinpePhone = settings.sinpePhone,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OrdersUiState())
 

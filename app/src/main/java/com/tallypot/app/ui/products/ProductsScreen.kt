@@ -34,6 +34,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -68,6 +70,7 @@ fun ProductsScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { onOpenProduct(0) },
+                modifier = Modifier.semantics { contentDescription = "Nuevo producto" },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 text = { Text("Nuevo producto") },
             )
@@ -130,6 +133,7 @@ private fun SettingsDialog(
 ) {
     var margin by rememberSaveable { mutableStateOf(initial.defaultMarginPercent.toString()) }
     var rate by rememberSaveable { mutableStateOf(initial.hourlyRate.toString()) }
+    var sinpe by rememberSaveable { mutableStateOf(initial.sinpePhone ?: "") }
     val parsedMargin = margin.toIntOrNull()
     val parsedRate = parseColones(rate)
     val valid = parsedMargin != null && parsedMargin in 0..95 && parsedRate != null
@@ -158,11 +162,27 @@ private fun SettingsDialog(
                     "La hora de trabajo se suma al costo de cada producto según los minutos que tarda.",
                     style = MaterialTheme.typography.bodySmall,
                 )
+                NumberField(
+                    value = sinpe,
+                    onValueChange = { v -> sinpe = v.filter { it.isDigit() || it == '-' }.take(9) },
+                    label = "Mi número de SINPE Móvil",
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "Se incluye en los recordatorios de cobro por WhatsApp.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         },
         confirmButton = {
             TextButton(enabled = valid, onClick = {
-                onSave(initial.copy(defaultMarginPercent = parsedMargin!!, hourlyRate = parsedRate!!))
+                onSave(
+                    initial.copy(
+                        defaultMarginPercent = parsedMargin!!,
+                        hourlyRate = parsedRate!!,
+                        sinpePhone = sinpe.filter { it.isDigit() }.ifBlank { null },
+                    ),
+                )
             }) { Text("Guardar") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
