@@ -100,6 +100,10 @@ interface CustomerDao {
 
     @Delete
     suspend fun delete(customer: CustomerEntity)
+
+    /** Cuántos pedidos tiene (no se puede borrar un cliente con historial). */
+    @Query("SELECT COUNT(*) FROM orders WHERE customer_id = :id")
+    suspend fun orderCount(id: Long): Int
 }
 
 @Dao

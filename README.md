@@ -15,8 +15,11 @@ Pensada para Costa Rica: precios en colones, redondeados hacia arriba a ₡100, 
 - Otros costos: empaque (por unidad), gas/electricidad (por tanda) y mano de obra (minutos × valor de la hora).
 - Precio sugerido con margen configurable (40 % por defecto) y opción de fijar un precio propio, mostrando la ganancia real.
 
-**Fase 2 — Clientes y pedidos (base de datos lista, falta la interfaz)**
-- Pedidos con varios productos, estado de pago (pendiente/pagado) y método (SINPE, efectivo, transferencia).
+**Fase 2 — Clientes y pedidos (lista)**
+- Clientes con teléfono opcional y cuánto debe cada uno.
+- Pedidos con varios productos y total automático; el cliente se puede crear desde el mismo pedido.
+- Estado de pago (pendiente/pagado) y método: SINPE Móvil, efectivo, transferencia u otro.
+- Resumen de lo que está por cobrar y de las ventas y ganancia del mes; filtro por cobrar / pagados / todos.
 - El precio y el costo se congelan en cada venta para que el historial no cambie.
 
 **Fase 3 — Extras (pendiente)**
@@ -50,7 +53,7 @@ Requisitos: Android 8.0 (API 26) o superior.
 
 ```
 app/src/main/java/com/tallypot/app/
-├── domain/            # Lógica pura, sin Android: unidades y calculadora de precios
+├── domain/            # Lógica pura, sin Android: unidades, precios y totales de pedidos
 ├── data/
 │   ├── local/         # Room: entidades, DAOs, base de datos
 │   └── repository/    # Fuente única de datos para los ViewModels
@@ -60,7 +63,8 @@ app/src/main/java/com/tallypot/app/
     ├── navigation/    # Rutas y barra inferior
     ├── products/      # Lista, editor y ajustes
     ├── ingredients/   # Catálogo de ingredientes
-    └── orders/        # Pedidos (fase 2)
+    ├── customers/     # Clientes
+    └── orders/        # Lista de pedidos y nuevo pedido
 ```
 
 ## Desarrollo

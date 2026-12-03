@@ -1,6 +1,11 @@
 package com.tallypot.app.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -103,3 +108,11 @@ fun EmptyState(title: String, message: String, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/**
+ * Para barras inferiores con botón Guardar: se apoyan sobre el teclado cuando está
+ * abierto y sobre la barra de navegación cuando no. El contenido de arriba se acomoda solo.
+ */
+@Composable
+fun Modifier.bottomBarInsets(): Modifier =
+    windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
