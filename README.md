@@ -2,6 +2,8 @@
 
 [![Android CI](https://github.com/sebro08-hue/TallyPot/actions/workflows/android-ci.yml/badge.svg)](https://github.com/sebro08-hue/TallyPot/actions/workflows/android-ci.yml)
 
+<img src="docs/icon-preview.svg" alt="Ícono de TallyPot" width="360">
+
 App Android para pequeños negocios de comida casera: calcula **cuánto cobrar** por cada producto
 a partir de su receta, y lleva el control de **pedidos y pagos** de los clientes.
 
@@ -69,6 +71,11 @@ app/src/main/java/com/tallypot/app/
     └── orders/        # Lista de pedidos y nuevo pedido
 ```
 
+## Instalar
+
+Descargue el APK de la [última versión](https://github.com/sebro08-hue/TallyPot/releases/latest).
+Guía paso a paso: [docs/INSTALAR.md](docs/INSTALAR.md).
+
 ## Desarrollo
 
 Abrir el proyecto en Android Studio y presionar **Run**, o desde la terminal:
@@ -80,3 +87,8 @@ Abrir el proyecto en Android Studio y presionar **Run**, o desde la terminal:
 
 Cada push a `main` y cada pull request corre en GitHub Actions: pruebas unitarias, lint y compilación.
 El APK de cada corrida queda descargable en la pestaña **Actions** (artifact `tallypot-debug-apk`).
+
+### Versión firmada
+
+La firma de release se lee de `keystore.properties` (fuera de git). Cómo crear la clave,
+compilar y respaldarla: [docs/FIRMA.md](docs/FIRMA.md).
