@@ -7,15 +7,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -24,6 +30,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -38,12 +45,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tallypot.app.data.local.entity.PaymentMethod
 import com.tallypot.app.data.repository.OrderSummary
+import com.tallypot.app.domain.orders.WhatsAppReminder
 import com.tallypot.app.ui.common.EmptyState
 import com.tallypot.app.ui.common.colones
 import com.tallypot.app.ui.common.friendlyDate
@@ -53,6 +64,8 @@ import com.tallypot.app.ui.common.label
 @Composable
 fun OrdersScreen(
     onNewOrder: () -> Unit,
+    onOpenShoppingList: () -> Unit,
+    onOpenSummary: () -> Unit,
     viewModel: OrdersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -60,10 +73,23 @@ fun OrdersScreen(
     var selectedId by remember { mutableStateOf<Long?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Pedidos") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Pedidos") },
+                actions = {
+                    IconButton(onClick = onOpenShoppingList) {
+                        Icon(Icons.Outlined.ShoppingCart, contentDescription = "Lista de compras")
+                    }
+                    IconButton(onClick = onOpenSummary) {
+                        Icon(Icons.Outlined.Insights, contentDescription = "Resumen de ventas")
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onNewOrder,
+                modifier = Modifier.semantics { contentDescription = "Nuevo pedido" },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 text = { Text("Nuevo pedido") },
             )
@@ -121,6 +147,17 @@ fun OrdersScreen(
     selected?.let { order ->
         OrderDialog(
             order = order,
+            reminderLink = WhatsAppReminder.normalizePhone(order.customer.phone)?.let { phone ->
+                WhatsAppReminder.link(
+                    phone,
+                    WhatsAppReminder.message(
+                        customerName = order.customer.name,
+                        items = order.details.items.map { WhatsAppReminder.Item(it.quantity, it.productName) },
+                        total = order.totals.total,
+                        sinpePhone = state.sinpePhone,
+                    ),
+                )
+            },
             onDismiss = { selectedId = null },
             onMarkPaid = { method ->
                 viewModel.markPaid(order.order.id, method)
@@ -201,6 +238,8 @@ private fun OrderCard(order: OrderSummary, onClick: () -> Unit) {
 @Composable
 private fun OrderDialog(
     order: OrderSummary,
+    /** Enlace de WhatsApp para cobrar; null si el cliente no tiene teléfono válido. */
+    reminderLink: String?,
     onDismiss: () -> Unit,
     onMarkPaid: (PaymentMethod) -> Unit,
     onMarkPending: () -> Unit,
@@ -246,6 +285,20 @@ private fun OrderDialog(
                     )
                     OutlinedButton(onClick = onMarkPending) { Text("Marcar como pendiente") }
                 } else {
+                    val uriHandler = LocalUriHandler.current
+                    if (reminderLink != null) {
+                        Button(onClick = { uriHandler.openUri(reminderLink) }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Cobrar por WhatsApp")
+                        }
+                    } else {
+                        Text(
+                            "Agregue el teléfono de ${order.customer.name} en Clientes para cobrarle por WhatsApp.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Text("¿Cómo pagó?", style = MaterialTheme.typography.titleSmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PaymentMethod.entries.forEach { method ->

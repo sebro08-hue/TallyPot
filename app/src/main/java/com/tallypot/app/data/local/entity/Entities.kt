@@ -74,6 +74,8 @@ data class SettingsEntity(
     @ColumnInfo(name = "default_margin_percent") val defaultMarginPercent: Int = 40,
     /** Cuánto vale una hora de trabajo, en colones. */
     @ColumnInfo(name = "hourly_rate") val hourlyRate: Long = 0,
+    /** Número para recibir SINPE Móvil; se incluye en los recordatorios de cobro. (v2) */
+    @ColumnInfo(name = "sinpe_phone") val sinpePhone: String? = null,
 )
 
 @Entity(tableName = "customers")

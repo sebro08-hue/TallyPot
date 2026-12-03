@@ -27,6 +27,8 @@ import com.tallypot.app.ui.customers.CustomersScreen
 import com.tallypot.app.ui.ingredients.IngredientsScreen
 import com.tallypot.app.ui.orders.NewOrderScreen
 import com.tallypot.app.ui.orders.OrdersScreen
+import com.tallypot.app.ui.orders.SalesSummaryScreen
+import com.tallypot.app.ui.orders.ShoppingListScreen
 import com.tallypot.app.ui.products.ProductEditScreen
 import com.tallypot.app.ui.products.ProductsScreen
 import kotlin.reflect.KClass
@@ -79,7 +81,15 @@ fun TallyPotNavHost() {
                 ProductsScreen(onOpenProduct = { id -> navController.navigate(ProductEditRoute(id)) })
             }
             composable<IngredientsRoute> { IngredientsScreen() }
-            composable<OrdersRoute> { OrdersScreen(onNewOrder = { navController.navigate(NewOrderRoute) }) }
+            composable<OrdersRoute> {
+                OrdersScreen(
+                    onNewOrder = { navController.navigate(NewOrderRoute) },
+                    onOpenShoppingList = { navController.navigate(ShoppingListRoute) },
+                    onOpenSummary = { navController.navigate(SalesSummaryRoute) },
+                )
+            }
+            composable<ShoppingListRoute> { ShoppingListScreen(onClose = { navController.popBackStack() }) }
+            composable<SalesSummaryRoute> { SalesSummaryScreen(onClose = { navController.popBackStack() }) }
             composable<CustomersRoute> { CustomersScreen() }
             composable<NewOrderRoute> { NewOrderScreen(onClose = { navController.popBackStack() }) }
             composable<ProductEditRoute> {
