@@ -1,0 +1,71 @@
+# TallyPot 🍲
+
+App Android para pequeños negocios de comida casera: calcula **cuánto cobrar** por cada producto
+a partir de su receta, y lleva el control de **pedidos y pagos** de los clientes.
+
+Pensada para Costa Rica: precios en colones, redondeados hacia arriba a ₡100, y SINPE Móvil como método de pago.
+
+## Funciones
+
+**Fase 1 — Productos (lista)**
+- Catálogo de ingredientes con lo que se compra y su precio (se actualiza una vez y todos los productos se recalculan).
+- Receta por producto: ingredientes con conversión de unidades (g, kg, lb, ml, L, cdta, cda, taza, unidad).
+- Otros costos: empaque (por unidad), gas/electricidad (por tanda) y mano de obra (minutos × valor de la hora).
+- Precio sugerido con margen configurable (40 % por defecto) y opción de fijar un precio propio, mostrando la ganancia real.
+
+**Fase 2 — Clientes y pedidos (base de datos lista, falta la interfaz)**
+- Pedidos con varios productos, estado de pago (pendiente/pagado) y método (SINPE, efectivo, transferencia).
+- El precio y el costo se congelan en cada venta para que el historial no cambie.
+
+**Fase 3 — Extras (pendiente)**
+- Resumen de ventas y ganancias, recordatorio de cobro por WhatsApp, lista de compras.
+
+## Cómo se calcula el precio
+
+```
+costoTanda    = Σ ingredientes + otros costos + (minutos / 60 × valor hora)
+costoUnitario = costoTanda / unidades que rinde
+precio        = costoUnitario / (1 − margen)   → redondeado hacia arriba a ₡100
+```
+
+El margen se calcula **sobre el precio de venta**: con 40 %, de cada ₡1.000 que se cobran, ₡400 son ganancia.
+
+## Stack
+
+| | |
+|---|---|
+| Lenguaje | Kotlin 2.4 |
+| UI | Jetpack Compose + Material 3 |
+| Arquitectura | MVVM + Repository, StateFlow |
+| Inyección de dependencias | Hilt |
+| Base de datos | Room (SQLite local; el esquema se exporta a `app/schemas/`) |
+| Navegación | Navigation Compose con rutas tipadas (kotlinx.serialization) |
+| Pruebas | JUnit 4 |
+
+Requisitos: Android 8.0 (API 26) o superior.
+
+## Estructura
+
+```
+app/src/main/java/com/tallypot/app/
+├── domain/            # Lógica pura, sin Android: unidades y calculadora de precios
+├── data/
+│   ├── local/         # Room: entidades, DAOs, base de datos
+│   └── repository/    # Fuente única de datos para los ViewModels
+├── di/                # Módulos de Hilt
+└── ui/
+    ├── common/        # Componentes y formato de colones
+    ├── navigation/    # Rutas y barra inferior
+    ├── products/      # Lista, editor y ajustes
+    ├── ingredients/   # Catálogo de ingredientes
+    └── orders/        # Pedidos (fase 2)
+```
+
+## Desarrollo
+
+Abrir el proyecto en Android Studio y presionar **Run**, o desde la terminal:
+
+```bash
+./gradlew assembleDebug        # compilar el APK
+./gradlew testDebugUnitTest    # pruebas unitarias
+```
