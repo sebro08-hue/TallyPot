@@ -9,7 +9,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Relation
 import com.tallypot.app.domain.model.MeasureUnit
 
-// Todo el dinero se guarda en colones enteros (Long) para evitar errores de redondeo.
+// El dinero siempre se guarda en colones enteros (Long) para evitar errores de redondeo.
 
 /** Ingrediente del catálogo, tal como se compra. Si sube el precio, se cambia aquí una sola vez. */
 @Entity(tableName = "ingredients")
