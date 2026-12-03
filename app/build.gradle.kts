@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,14 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
 }
+
+// Firma de release: las claves NUNCA van en git. Se leen de keystore.properties
+// (ignorado por git) en la raíz del proyecto. Ver docs/FIRMA.md.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val hasReleaseKey = keystoreProperties.getProperty("storeFile") != null
 
 android {
     namespace = "com.tallypot.app"
@@ -17,17 +27,33 @@ android {
         applicationId = "com.tallypot.app"
         minSdk = 26
         targetSdk = 37
+        // Subir versionCode en cada versión que se instale: Android no actualiza a un número menor o igual.
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Sin keystore.properties el APK de release sale sin firmar (no instalable).
+            // A propósito no se usa la clave de debug: una app firmada con otra clave no se puede actualizar.
+            if (hasReleaseKey) signingConfig = signingConfigs.getByName("release")
+            // R8 sobre toda la app. El packageScope de la plantilla (solo androidx/kotlin/kotlinx)
+            // producía IllegalAccessError al abrir la app en release.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }

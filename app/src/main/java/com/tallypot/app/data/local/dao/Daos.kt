@@ -64,7 +64,7 @@ interface ProductDao {
     @Insert
     suspend fun insertExtras(extras: List<ExtraCostEntity>)
 
-    /** Guarda el producto con su receta y costos extra, todo o nada. */
+    /** Guarda el producto con su receta y costos extra en una sola transacción (si algo falla, no se guarda nada). */
     @Transaction
     suspend fun saveProduct(
         product: ProductEntity,
